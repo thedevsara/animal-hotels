@@ -5,6 +5,11 @@ import type { SubmitHandler } from 'react-hook-form';
 import api from '../../api';
 import type { Tutor } from '../../types';
 
+// IMPORTAÇÕES ESSENCIAIS DO BOOTSTRAP
+import Modal from 'react-bootstrap/Modal';
+import Button from 'react-bootstrap/Button';
+import Form from 'react-bootstrap/Form';
+
 interface TutorFormInputs {
   nome: string;
   email: string;
@@ -26,51 +31,62 @@ const TutorFormModal: React.FC<TutorFormModalProps> = ({ isOpen, onClose, tutor 
     reset(tutor || { nome: '', email: '', telefone: '' });
   }, [tutor, isOpen, reset]);
 
-  if (!isOpen) return null;
+  // Se não estiver aberto, o Modal do React Bootstrap já se encarrega de não renderizar.
+  // Não precisamos do if (!isOpen) return null; aqui, o Modal cuida do 'show'.
 
   const onSubmit: SubmitHandler<TutorFormInputs> = async (data) => {
     try {
       if (tutor) {
-        await api.put(`/tutores/${tutor.id}`, data); // UPDATE
+        await api.put(`/tutores/${tutor.id}`, data); 
       } else {
-        await api.post('/tutores', data); // CREATE
+        await api.post('/tutores', data); 
       }
-      alert(`Tutor ${tutor ? 'atualizado' : 'cadastrado'} com sucesso!`);
-      onClose(true);
+      onClose(true); // Fecha e indica atualização
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
-      console.error("Erro ao salvar tutor:", error);
+      alert("Erro ao salvar tutor.");
       onClose(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex justify-center items-center z-50">
-      <div className="bg-white p-6 rounded-lg shadow-xl w-full max-w-lg">
-        <h3 className="text-xl font-bold mb-4">{tutor ? 'Editar Tutor' : 'Novo Tutor'}</h3>
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="mb-4">
-            <label className="block text-gray-700 text-sm font-bold mb-2">Nome</label>
-            <input className="shadow border rounded w-full py-2 px-3 text-gray-700" {...register("nome", { required: true })} />
-          </div>
-          <div className="mb-4">
-            <label className="block text-gray-700 text-sm font-bold mb-2">E-mail</label>
-            <input type="email" className="shadow border rounded w-full py-2 px-3 text-gray-700" {...register("email", { required: true })} />
-          </div>
-          <div className="mb-4">
-            <label className="block text-gray-700 text-sm font-bold mb-2">Telefone</label>
-            <input className="shadow border rounded w-full py-2 px-3 text-gray-700" {...register("telefone")} />
-          </div>
-          <div className="flex justify-end mt-6">
-            <button type="button" onClick={() => onClose()} className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded mr-2">
-              Cancelar
-            </button>
-            <button type="submit" className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded">
-              Salvar
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+    // ⚠️ COMPONENTE MODAL DO BOOTSTRAP: Centraliza e cria a sobreposição
+    <Modal show={isOpen} onHide={() => onClose()} centered>
+      
+      <Modal.Header closeButton>
+        <Modal.Title>{tutor ? 'Editar Tutor' : 'Novo Tutor'}</Modal.Title>
+      </Modal.Header>
+      
+      <Form onSubmit={handleSubmit(onSubmit)}>
+        <Modal.Body>
+          
+          <Form.Group className="mb-3" controlId="formNome">
+            <Form.Label>Nome</Form.Label>
+            <Form.Control type="text" {...register("nome", { required: true })} />
+          </Form.Group>
+          
+          <Form.Group className="mb-3" controlId="formEmail">
+            <Form.Label>E-mail</Form.Label>
+            <Form.Control type="email" {...register("email", { required: true })} />
+          </Form.Group>
+          
+          <Form.Group className="mb-3" controlId="formTelefone">
+            <Form.Label>Telefone</Form.Label>
+            <Form.Control type="tel" {...register("telefone")} />
+          </Form.Group>
+          
+        </Modal.Body>
+        
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => onClose()}>
+            Cancelar
+          </Button>
+          <Button variant="primary" type="submit">
+            Salvar
+          </Button>
+        </Modal.Footer>
+      </Form>
+    </Modal>
   );
 };
 

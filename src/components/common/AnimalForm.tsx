@@ -4,92 +4,94 @@ import { useForm } from 'react-hook-form';
 import type { SubmitHandler } from 'react-hook-form';
 import api from '../../api';
 import type { Animal } from '../../types';
+import { Form, Button, Card } from 'react-bootstrap'; // Importar componentes Bootstrap
 
 interface AnimalFormInputs {
   nome: string;
-  especie: 'gato' | 'cachorro';
+  especie: string;
   raca: string;
   idade: number;
 }
 
 interface AnimalFormProps {
   tutorId: string;
-  animal: Animal | null; // NOVO: Animal a ser editado
-  onSuccess: () => void; 
-  onClose: () => void; // NOVO: Função para fechar o modal (se for usado em modal)
+  animal: Animal | null;
+  onSuccess: (didUpdate: boolean) => void;
+  onClose: () => void;
 }
 
 const AnimalForm: React.FC<AnimalFormProps> = ({ tutorId, animal, onSuccess, onClose }) => {
+  const isEditing = !!animal;
   const { register, handleSubmit, reset } = useForm<AnimalFormInputs>({
-    // Usa 'animal' para preencher os valores padrão (defaultValues)
-    defaultValues: animal || { especie: 'cachorro', idade: 1 } as AnimalFormInputs
+    defaultValues: animal || { nome: '', especie: '', raca: '', idade: 1 }
   });
 
-  // Reseta o formulário quando o modal abre/fecha ou o animal muda
   React.useEffect(() => {
-    reset(animal || { especie: 'cachorro', idade: 1 } as AnimalFormInputs);
+    reset(animal || { nome: '', especie: '', raca: '', idade: 1 });
   }, [animal, reset]);
 
   const onSubmit: SubmitHandler<AnimalFormInputs> = async (data) => {
     try {
-      if (animal) {
-        // UPDATE (PUT)
-        await api.put(`/animais/${animal.id}`, { ...data, tutorId });
-        alert('Animal atualizado com sucesso!');
+      const dataWithTutor = { ...data, tutorId: tutorId };
+      if (isEditing) {
+        await api.put(`/animais/${animal!.id}`, dataWithTutor); 
       } else {
-        // CREATE (POST)
-        const newAnimal: Omit<Animal, 'id' | 'fotoUrl'> = { ...data, tutorId };
-        await api.post('/animais', newAnimal);
-        alert('Animal cadastrado com sucesso!');
-        reset(); 
+        await api.post('/animais', dataWithTutor); 
       }
-      onSuccess();
-      onClose(); // Fecha após o sucesso
+      onSuccess(true);
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
-      console.error("Erro ao salvar animal:", error);
-      alert("Erro ao salvar animal.");
+      alert(`Erro ao ${isEditing ? 'atualizar' : 'cadastrar'} animal.`);
+      onSuccess(false); // Indica que houve um erro, mas fecha o formulário
     }
   };
 
-  const isEditing = !!animal;
 
-  return (
-    <div className="bg-white p-6 rounded-lg shadow-xl">
-      <h3 className="text-xl font-bold mb-4 text-indigo-700">{isEditing ? 'Editar Animal' : 'Adicionar Novo Animal'}</h3>
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+  const formContent = (
+    <Form onSubmit={handleSubmit(onSubmit)}>
+        <h5 className="fw-bold mb-3">{isEditing ? 'Editar Animal' : 'Cadastrar Novo Animal'}</h5>
         
-        <input 
-          className="shadow border rounded w-full py-2 px-3 text-gray-700"
-          placeholder="Nome do Animal"
-          {...register("nome", { required: "Nome é obrigatório" })}
-        />
-
-        <select 
-          className="shadow border rounded w-full py-2 px-3 text-gray-700"
-          {...register("especie", { required: "Espécie é obrigatória" })}
-        >
-          <option value="cachorro">Cachorro</option>
-          <option value="gato">Gato</option>
-        </select>
+        <Form.Group className="mb-3" controlId="animalNome">
+            <Form.Label>Nome</Form.Label>
+            <Form.Control type="text" {...register("nome", { required: true })} />
+        </Form.Group>
         
-        <input className="shadow border rounded w-full py-2 px-3 text-gray-700" placeholder="Raça" {...register("raca", { required: "Raça é obrigatória" })} />
-        <input type="number" className="shadow border rounded w-full py-2 px-3 text-gray-700" placeholder="Idade" {...register("idade", { required: "Idade é obrigatória", valueAsNumber: true })} />
-
-        <div className="flex justify-end space-x-3 mt-6">
-            {isEditing && (
-                <button type="button" onClick={onClose} className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-lg transition">
-                    Cancelar
-                </button>
-            )}
-            <button 
-                type="submit"
-                className={`bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg transition ${isEditing ? 'w-auto' : 'w-full'}`}
-            >
-                {isEditing ? 'Salvar Edição' : 'Cadastrar Animal'}
-            </button>
+        <div className="row">
+            <Form.Group className="mb-3 col-6" controlId="animalEspecie">
+                <Form.Label>Espécie</Form.Label>
+                <Form.Control type="text" {...register("especie", { required: true })} />
+            </Form.Group>
+            <Form.Group className="mb-3 col-6" controlId="animalRaca">
+                <Form.Label>Raça</Form.Label>
+                <Form.Control type="text" {...register("raca")} />
+            </Form.Group>
         </div>
-      </form>
-    </div>
+
+        <Form.Group className="mb-3" controlId="animalIdade">
+            <Form.Label>Idade (anos)</Form.Label>
+            <Form.Control type="number" min="0" {...register("idade", { required: true, valueAsNumber: true })} />
+        </Form.Group>
+
+        <div className="d-flex justify-content-end gap-2 mt-4">
+            {isEditing && (
+                <Button variant="secondary" onClick={onClose}>
+                    Cancelar
+                </Button>
+            )}
+            <Button variant="success" type="submit">
+                {isEditing ? 'Atualizar Animal' : 'Salvar Animal'}
+            </Button>
+        </div>
+    </Form>
+  );
+
+ 
+  return isEditing ? formContent : (
+      <Card className="shadow-sm">
+          <Card.Body>
+              {formContent}
+          </Card.Body>
+      </Card>
   );
 };
 

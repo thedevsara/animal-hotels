@@ -7,7 +7,14 @@
       "token": "mock-jwt-admin-u1"
     }
   ],
-  "tutores": [],
+  "tutores": [
+    {
+      "id": "5f61",
+      "nome": "sara",
+      "email": "sara@gmail.com",
+      "telefone": "3333333"
+    }
+  ],
   "animais": [
     {
       "id": "a1",
@@ -16,6 +23,14 @@
       "raca": "Labrador",
       "idade": 3,
       "tutorId": "t1"
+    },
+    {
+      "id": "16f9",
+      "nome": "lety",
+      "especie": "pit",
+      "raca": "pit",
+      "idade": 2,
+      "tutorId": "5f61"
     }
   ]
 }

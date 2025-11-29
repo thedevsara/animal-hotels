@@ -1,7 +1,11 @@
-// src/components/layout/Header.tsx
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+
+// Importamos os componentes do React Bootstrap
+import Navbar from 'react-bootstrap/Navbar';
+import Nav from 'react-bootstrap/Nav';
+import Button from 'react-bootstrap/Button';
 
 const Header: React.FC = () => {
   const { logout, isAuthenticated } = useAuth();
@@ -9,25 +13,36 @@ const Header: React.FC = () => {
   if (!isAuthenticated) return null; 
 
   return (
+    <Navbar bg="dark" variant="dark" expand="lg" className="shadow">
+      <div className="container">
+        
+        <Navbar.Brand>
+            <Link to="/dashboard" className="text-white text-xl font-bold hover:text-indigo-400 text-decoration-none">
+                AnimalHotels
+            </Link>
+        </Navbar.Brand>
 
-    <header className="bg-indigo-900 p-4 border-b border-indigo-700"> 
-      <div className="container mx-auto flex justify-between items-center">
-        <Link to="/dashboard" className="text-xl font-bold text-white hover:text-gray-300 transition duration-150">
-          AnimalHotels
-        </Link>
-        <nav>
-          <Link to="/tutores" className="text-white hover:text-indigo-200 mx-4 font-medium transition duration-150">
-            Tutores
-          </Link>
-        </nav>
-        <button
-          onClick={logout}
-          className="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold py-1 px-3 rounded-md transition duration-200"
-        >
-          Sair
-        </button>
+        <Navbar.Toggle aria-controls="basic-navbar-nav" />
+        
+        <Navbar.Collapse id="basic-navbar-nav">
+          
+          {}
+          <Nav className="me-auto">
+            <Nav.Link as={Link} to="/tutores" className="text-white">
+                Tutores
+            </Nav.Link>
+          </Nav>
+          
+          {}
+          <Nav>
+            <Button variant="danger" onClick={logout} className="text-sm fw-semibold">
+                Sair
+            </Button>
+          </Nav>
+          
+        </Navbar.Collapse>
       </div>
-    </header>
+    </Navbar>
   );
 };
 

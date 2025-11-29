@@ -1,12 +1,15 @@
-// src/pages/Tutores/TutoresListPage.tsx (Implementação do CRUD)
+// src/pages/Tutores/TutoresListPage.tsx
 import React, { useEffect, useState, useCallback } from 'react';
 import Layout from '../../components/layout/Layout';
 import api from '../../api';
 import type { Tutor } from '../../types';
 import { Link } from 'react-router-dom';
-import TutorFormModal from '../../components/common/TutorFormModal'; // Deve estar criado
+import TutorFormModal from '../../components/common/TutorFormModal';
+import { Table, Button } from 'react-bootstrap'; // Componentes Bootstrap
 
 const TutoresListPage: React.FC = () => {
+  // ... (lógica de estado e funções: fetch, handleDelete, handleEdit, handleCloseModal)
+
   const [tutores, setTutores] = useState<Tutor[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -31,8 +34,8 @@ const TutoresListPage: React.FC = () => {
   const handleDelete = async (id: string) => {
     if (window.confirm('Tem certeza que deseja remover este tutor?')) {
       try {
-        await api.delete(`/tutores/${id}`); // DELETE
-        fetchTutores(); // Recarrega a lista
+        await api.delete(`/tutores/${id}`); 
+        fetchTutores(); 
       } catch (error) {
         console.error("Erro ao deletar tutor:", error);
         alert("Erro ao deletar tutor. Verifique o console.");
@@ -55,56 +58,54 @@ const TutoresListPage: React.FC = () => {
 
   if (isLoading) return <Layout><div className="text-center p-8">Carregando tutores...</div></Layout>;
 
- return (
+  return (
     <Layout>
-      <div className="flex justify-between items-center mb-8 border-b pb-4">
-        <h1 className="text-3xl font-extrabold text-indigo-900">Gerenciar Tutores</h1>
-        <button
-          onClick={() => setIsModalOpen(true)}
-
-          className="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-6 rounded-md transition duration-200 shadow-md"
-        >
+      {/* Header da Página com título e botão */}
+      <div className="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <h1 className="fw-bold text-dark">Gerenciar Tutores</h1>
+        <Button variant="success" onClick={() => setIsModalOpen(true)}>
           + Novo Tutor
-        </button>
+        </Button>
       </div>
 
       {tutores.length === 0 ? (
-        <div className="text-center p-12 bg-white rounded-lg shadow-md">
-          <p className="text-xl text-gray-500">Nenhum tutor cadastrado. Comece adicionando um!</p>
+        <div className="alert alert-info text-center mt-4">
+          Nenhum tutor cadastrado. Comece adicionando um!
         </div>
       ) : (
-        <div className="bg-white shadow-lg rounded-xl overflow-hidden border border-gray-200">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+        // Tabela Bootstrap
+        <Table striped bordered hover responsive className="shadow-sm mt-4">
+            <thead>
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Nome</th>
-                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Email</th>
-                <th className="px-6 py-3 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider">Ações</th>
+                <th>Nome</th>
+                <th>Email</th>
+                <th className="text-center">Ações</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-100">
+            <tbody>
               {tutores.map((tutor) => (
-                <tr key={tutor.id} className="hover:bg-gray-50 transition duration-100">
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-indigo-600">
-                    <Link to={`/tutores/${tutor.id}`} className="hover:text-indigo-800 transition duration-150">
+                <tr key={tutor.id}>
+                  <td>
+                    {/* Link para a Fase 4 (Detalhes) */}
+                    <Link to={`/tutores/${tutor.id}`} className="fw-semibold text-decoration-none">
                         {tutor.nome}
                     </Link>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">{tutor.email}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
-                    <button onClick={() => handleEdit(tutor)} className="text-indigo-600 hover:text-indigo-800 transition mr-4">
+                  <td>{tutor.email}</td>
+                  <td className="text-center">
+                    <Button size="sm" variant="outline-warning" onClick={() => handleEdit(tutor)} className="me-2">
                       Editar
-                    </button>
-                    <button onClick={() => handleDelete(tutor.id)} className="text-red-600 hover:text-red-800 transition">
+                    </Button>
+                    <Button size="sm" variant="outline-danger" onClick={() => handleDelete(tutor.id)}>
                       Excluir
-                    </button>
+                    </Button>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
+          </Table>
       )}
+      
       <TutorFormModal 
         isOpen={isModalOpen} 
         onClose={handleCloseModal} 

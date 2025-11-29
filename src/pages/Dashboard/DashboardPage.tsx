@@ -2,7 +2,9 @@
 import React from 'react';
 import Layout from '../../components/layout/Layout';
 import { useAuth } from '../../contexts/AuthContext';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom'; // Mantido: Link do Router
+import Card from 'react-bootstrap/Card';
+// Removemos a importação de Button para evitar o conflito 'as={Link}'
 
 const DashboardPage: React.FC = () => {
   const { user } = useAuth();
@@ -11,21 +13,24 @@ const DashboardPage: React.FC = () => {
 
   return (
     <Layout>
-      {}
-      <div className="p-10 bg-white shadow-lg rounded-xl border border-gray-200 mt-8 max-w-2xl mx-auto"> 
-        <h1 className="text-4xl font-extrabold mb-4 text-indigo-900">Bem-vindo(a), {user.email}!</h1>
-        <p className="mb-10 text-lg text-gray-600">
-          Esta é a sua área de gestão principal do AnimalHotels.
-        </p>
-        
-        {}
-        <Link 
-          to="/tutores" 
-          className="inline-block bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-8 rounded-lg text-lg transition duration-300 shadow-md transform hover:scale-105"
-        >
-          Gerenciar Tutores e Animais →
-        </Link>
-      </div>
+      <Card className="shadow-lg border-0 mt-5 mx-auto" style={{ maxWidth: '38rem' }}> 
+        <Card.Body className="p-5 border-top border-primary border-4">
+          <Card.Title className="fs-2 fw-bold mb-3 text-dark">
+            Bem-vindo(a), {user.email}!
+          </Card.Title>
+          <Card.Text className="mb-4 text-secondary">
+            Esta é a sua área de gestão principal da plataforma.
+          </Card.Text>
+          
+          {}
+          <Link 
+            to="/tutores" 
+            className="btn btn-primary fw-bold py-2 px-4 shadow-sm text-decoration-none" 
+          >
+            Gerenciar Tutores e Animais →
+          </Link>
+        </Card.Body>
+      </Card>
     </Layout>
   );
 };

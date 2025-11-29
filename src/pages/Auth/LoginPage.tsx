@@ -2,8 +2,11 @@
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form'; 
 import type { SubmitHandler } from 'react-hook-form';
-
-import { useAuth } from '../../contexts/AuthContext'; 
+import { useAuth } from '../../contexts/AuthContext';
+// Importação de componentes Bootstrap (Opcional, mas útil)
+import Button from 'react-bootstrap/Button';
+import Form from 'react-bootstrap/Form';
+import Card from 'react-bootstrap/Card';
 
 interface LoginFormInputs {
   email: string;
@@ -13,7 +16,6 @@ interface LoginFormInputs {
 const LoginPage: React.FC = () => {
   const { register, handleSubmit, formState: { errors } } = useForm<LoginFormInputs>();
   const { login } = useAuth();
-
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
@@ -22,10 +24,7 @@ const LoginPage: React.FC = () => {
     setError('');
     try {
       await login(data.email, data.password);
-      
-    
-      window.location.href = window.location.origin + '/#/dashboard'; 
-      
+      window.location.href = '/#/dashboard'; 
     } catch { 
       setError('Falha no login. Verifique e-mail e senha.');
     } finally {
@@ -34,47 +33,59 @@ const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
-        <h2 className="text-2xl font-bold mb-6 text-center text-indigo-600">AnimalHotels Login</h2>
-        <form onSubmit={handleSubmit(onSubmit)}>
-          
-          <div className="mb-4">
-            <label className="block text-gray-700 text-sm font-bold mb-2">E-mail</label>
-            <input
-              type="email"
-              className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-              {...register("email", { required: "E-mail é obrigatório" })}
-            />
-            {errors.email && <p className="text-red-500 text-xs italic">{errors.email.message}</p>}
-          </div>
+    // CORREÇÃO DE LAYOUT: d-flex e min-vh-100 centralizam e cobrem a tela
+    <div className="d-flex justify-content-center align-items-center min-vh-100 bg-light"> 
+      
+      {/* Usamos o componente Card do Bootstrap para o formulário */}
+      <Card style={{ width: '22rem' }} className="shadow-lg border-0 rounded-4">
+        <Card.Body className="p-4 p-md-5">
+          <Card.Title className="text-center mb-4 fs-3 fw-bold text-primary">
+            AnimalHotels Login
+          </Card.Title>
+          <Form onSubmit={handleSubmit(onSubmit)}>
+            
+            {/* Campo E-mail */}
+            <Form.Group className="mb-3" controlId="formBasicEmail">
+              <Form.Label className="fw-semibold">E-mail</Form.Label>
+              <Form.Control 
+                type="email" 
+                placeholder="admin@pet.com"
+                {...register("email", { required: true })}
+              />
+              {errors.email && <div className="text-danger small mt-1">E-mail é obrigatório</div>}
+            </Form.Group>
 
-          <div className="mb-6">
-            <label className="block text-gray-700 text-sm font-bold mb-2">Senha</label>
-            <input
-              type="password"
-              className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline"
-              {...register("password", { required: "Senha é obrigatória" })}
-            />
-            {errors.password && <p className="text-red-500 text-xs italic">{errors.password.message}</p>}
-          </div>
+            {/* Campo Senha */}
+            <Form.Group className="mb-4" controlId="formBasicPassword">
+              <Form.Label className="fw-semibold">Senha</Form.Label>
+              <Form.Control 
+                type="password" 
+                placeholder="123"
+                {...register("password", { required: true })}
+              />
+              {errors.password && <div className="text-danger small mt-1">Senha é obrigatória</div>}
+            </Form.Group>
+            
+            {/* Mensagem de Erro */}
+            {error && <div className="alert alert-danger p-2 small">{error}</div>}
 
-          {error && <p className="text-red-500 text-center mb-4">{error}</p>}
-
-          <div className="flex items-center justify-between">
-            <button
-              type="submit"
+            {/* Botão Entrar */}
+            <Button 
+              variant="primary" 
+              type="submit" 
+              className="w-100 fw-bold" 
               disabled={isLoading}
-              className={`w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
               {isLoading ? 'Entrando...' : 'Entrar'}
-            </button>
-          </div>
-        </form>
-        <p className="mt-4 text-center text-sm text-gray-600">
-          Use: **admin@pet.com** / **123**
-        </p>
-      </div>
+            </Button>
+            
+            <p className="mt-4 text-center text-muted small">
+                Use: <strong>admin@pet.com</strong> / <strong>123</strong>
+            </p>
+          </Form>
+        </Card.Body>
+      </Card>
+      
     </div>
   );
 };

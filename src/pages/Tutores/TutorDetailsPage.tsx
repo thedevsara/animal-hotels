@@ -12,7 +12,7 @@ const TutorDetailsPage: React.FC = () => {
   const [animais, setAnimais] = useState<Animal[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   
-  // NOVO: Estado para edição do animal
+
   const [isEditingModalOpen, setIsEditingModalOpen] = useState(false);
   const [animalToEdit, setAnimalToEdit] = useState<Animal | null>(null); 
 
@@ -67,7 +67,7 @@ const TutorDetailsPage: React.FC = () => {
       
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         
-        {/* Formulário de Criação (sempre visível) */}
+        {}
         <div className="lg:col-span-1 space-y-8">
             <div className="bg-white p-6 rounded-lg shadow-md border-t-4 border-indigo-600">
                 <h2 className="text-2xl font-bold mb-4">Detalhes do Tutor</h2>
@@ -115,7 +115,7 @@ const TutorDetailsPage: React.FC = () => {
         </div>
       </div>
       
-      {/* MODAL DE EDIÇÃO DE ANIMAL */}
+      {}
       {isEditingModalOpen && (
           <div className="fixed inset-0 bg-gray-900 bg-opacity-70 flex justify-center items-center z-50">
               <div className="bg-white p-6 rounded-lg shadow-2xl w-full max-w-md">
