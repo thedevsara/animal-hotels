@@ -1,0 +1,21 @@
+{
+  "users": [
+    {
+      "id": "u1",
+      "email": "admin@pet.com",
+      "password": "123",
+      "token": "mock-jwt-admin-u1"
+    }
+  ],
+  "tutores": [],
+  "animais": [
+    {
+      "id": "a1",
+      "nome": "Max",
+      "especie": "cachorro",
+      "raca": "Labrador",
+      "idade": 3,
+      "tutorId": "t1"
+    }
+  ]
+}
